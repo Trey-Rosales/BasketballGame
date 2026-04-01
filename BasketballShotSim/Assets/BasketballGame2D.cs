@@ -15,22 +15,22 @@ public class BasketballGame2D : MonoBehaviour
     private float angle = 70f;
 
     private int score = 0;
-    private Vector3 defenderStartPos;
-    private float defenderSpeed = 2f;
-    private float defenderHeight = 2f;
+    //private Vector3 defenderStartPos;
+
+    private float defenderMoveSpeed = 5f;
 
     void Start()
     {
         ResetBall();
         UpdateScoreUI();
-        defenderStartPos = rbDefense.transform.position;
+        //defenderStartPos = rbDefense.transform.position;
     }
 
     void Update()
     {
         HandleInput();
+        MoveDefenderManual();
         UpdateUI();
-        MoveDefender();
 
         if (Input.GetKeyDown(KeyCode.Space))
         {
@@ -45,20 +45,39 @@ public class BasketballGame2D : MonoBehaviour
 
     void HandleInput()
     {
-        if (Input.GetKey(KeyCode.UpArrow))
+        if (Input.GetKey(KeyCode.W))
             angle += 3f * Time.deltaTime;
 
-        if (Input.GetKey(KeyCode.DownArrow))
+        if (Input.GetKey(KeyCode.S))
             angle -= 3f * Time.deltaTime;
 
-        if (Input.GetKey(KeyCode.RightArrow))
+        if (Input.GetKey(KeyCode.D))
             power += 1f * Time.deltaTime;
 
-        if (Input.GetKey(KeyCode.LeftArrow))
+        if (Input.GetKey(KeyCode.A))
             power -= 1f * Time.deltaTime;
 
         power = Mathf.Clamp(power, 1f, 10f);
         angle = Mathf.Clamp(angle, 0f, 90f);
+    }
+
+    void MoveDefenderManual()
+    {
+        Vector2 move = Vector2.zero;
+
+        if (Input.GetKey(KeyCode.UpArrow))
+            move.y += 1;
+
+        if (Input.GetKey(KeyCode.DownArrow))
+            move.y -= 1;
+
+        // if (Input.GetKey(KeyCode.RightArrow))
+        //     move.x += 1;
+
+        // if (Input.GetKey(KeyCode.LeftArrow))
+        //     move.x -= 1;
+
+        rbDefense.linearVelocity = move.normalized * defenderMoveSpeed;
     }
 
     void Shoot()
@@ -88,7 +107,7 @@ public class BasketballGame2D : MonoBehaviour
     void ResetAfterShot()
     {
         ResetBall();
-        ResetDefense();
+        //ResetDefense();
     }
 
     void ResetBall()
@@ -97,35 +116,18 @@ public class BasketballGame2D : MonoBehaviour
         transform.position = spawnPoint.position;
     }
 
-    void ResetDefense()
-    {
-        rbDefense.angularVelocity = 0f;
-        rbDefense.position = defenderStartPos;
-        rbDefense.rotation = 0f;
-    }
-
-    void MoveDefender()
-    {
-        float yOffset = Mathf.Sin(Time.time * GetDefenderSpeed()) * defenderHeight;
-        rbDefense.transform.position = new Vector3(
-            defenderStartPos.x,
-            defenderStartPos.y + yOffset,
-            defenderStartPos.z
-        );
-    }
+    // void ResetDefense()
+    // {
+    //     rbDefense.linearVelocity = Vector2.zero;
+    //     rbDefense.position = defenderStartPos;
+    //     rbDefense.rotation = 0f;
+    // }
 
     void UpdateUI()
     {
         shotText.text =
             $"Power: {power:F1}\n" +
             $"Angle: {angle:F1}";
-    }
-
-    float GetDefenderSpeed() 
-    {
-        float baseSpeed = 2f;
-        float speedUp = 5f;
-        return baseSpeed + (score * speedUp);
     }
 
     void UpdateScoreUI()
